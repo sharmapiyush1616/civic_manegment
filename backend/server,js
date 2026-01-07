@@ -1,0 +1,60 @@
+const express = require("express");
+const cors = require("cors");
+const bcrypt = require("bcrypt");
+const { Pool } = require("pg");
+
+const app = express();
+app.use(cors());
+app.use(express.json());
+
+const pool = new Pool({
+  user: "postgres",
+  host: "localhost",
+  database: "civicapp",
+  password: "your_password",
+  port: 5432,
+});
+
+// REGISTER
+app.post("/register", async (req, res) => {
+  const { name, email, password, role } = req.body;
+
+  try {
+    const hashed = await bcrypt.hash(password, 10);
+
+    await pool.query(
+      "INSERT INTO users (name, email, password, role) VALUES ($1,$2,$3,$4)",
+      [name, email, hashed, role]
+    );
+
+    res.json({ message: "Registered successfully" });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+// LOGIN
+app.post("/login", async (req, res) => {
+  const { email, password } = req.body;
+
+  const result = await pool.query("SELECT * FROM users WHERE email=$1", [
+    email,
+  ]);
+
+  if (result.rows.length === 0)
+    return res.status(401).json({ error: "User not found" });
+
+  const user = result.rows[0];
+
+  const valid = await bcrypt.compare(password, user.password);
+
+  if (!valid) return res.status(401).json({ error: "Wrong password" });
+
+  res.json({
+    message: "Login successful",
+    role: user.role,
+    name: user.name,
+  });
+});
+
+app.listen(5000, () => console.log("Server running on port 5000"));

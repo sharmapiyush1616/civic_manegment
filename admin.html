@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Municipal Admin Panel</title>
+
+  <!-- CSS -->
+  <link rel="stylesheet" href="admin.css">
+</head>
+
+<body>
+  <script>
+const user = JSON.parse(localStorage.getItem("user"));
+
+if (!user || user.role !== "admin") {
+  alert("Access denied");
+  window.location.href = "login.html";
+}
+</script>
+<button onclick="logout()">Logout</button>
+
+<script>
+function logout() {
+  localStorage.removeItem("user");
+  window.location.href = "login.html";
+}
+</script>
+
+  <h1>🏛️ Municipal Admin Panel</h1>
+
+  <p>
+    <a href="index.html">🏠 Back to Report Page</a>
+  </p>
+
+  <!-- Filters -->
+  <div id="filters">
+    <input type="text" id="searchInput" placeholder="Search by location or title">
+
+    <select id="categoryFilter">
+      <option value="">All Categories</option>
+      <option>Road</option>
+      <option>Garbage</option>
+      <option>Water</option>
+      <option>Street Light</option>
+    </select>
+
+    <select id="statusFilter">
+      <option value="">All Statuses</option>
+      <option>Pending</option>
+      <option>In Progress</option>
+      <option>Resolved</option>
+    </select>
+  </div>
+
+  <!-- Issues -->
+  <div id="issuesContainer"></div>
+
+  <!-- JS -->
+  <script src="admin.js"></script>
+</body>
+</html>
+
